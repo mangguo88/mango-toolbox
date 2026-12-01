@@ -6,6 +6,8 @@
 - **分组**：分组可以新建、改名、删除；删分组时组里的项目移到“未分组”，不会丢。
 - **搜索**：顶上搜索框按名字、网址、备注一起搜。
 - **云端同步**：数据存在 Cloudflare D1，手机和电脑打开同一个网址看到的都一样，改一次、处处都改。
+- **账号密码登录**：打开先登入才能看和改。默认账号 `admin`、密码 `123456`，登入后第一件事去右上角“设置”里改掉。也可以在 CF 面板部署时直接设账号密码（见第 5 节）。
+- **设置改主题**：右上角“设置”里可以换主题模式（浅色 / 深色）和主题颜色（8 个颜色点一个就换），存在 D1 里，手机电脑都一样。
 
 初始自带 3 组 7 个项目：邮箱管理（Mail Center、Mango-Mail、Henna、Cloud Mail）、网络工具（Tunnel 管理面板、Singbox 工具）、收藏导航（芒果书签）。
 
@@ -57,12 +59,24 @@
 
 ### 4. 打开用
 
-打开你的 Worker 地址（`https://mango-toolbox.<你的子域名>.workers.dev`），就能看到工具箱。
+打开你的 Worker 地址（`https://mango-toolbox.<你的子域名>.workers.dev`），先登入（默认账号 `admin`、密码 `123456`），登入后第一件事去右上角“设置”里把账号密码改成你自己的。
 
-- 点卡片上的 **打开 →** 进项目。
-- 点卡片右上角 **✎ 编辑** 改名字、网址、分组、**备注说明**。
+- 点卡片任何地方进项目（图标、名字、网址、备注都能点）。
+- 点卡片右上角 **✎ 编辑**，弹框就从编辑按钮下面向右弹出来，改名字、网址、分组、**备注说明**。
 - 点 **🗑** 删项目；点分组旁边的 **重命名 / 删除分组** 管分组。
+- 点右上角 **⚙ 设置** 换主题模式（浅色 / 深色）和主题颜色，点 **退出** 退出登入。
 - 想绑自己的域名：Workers → `mango-toolbox` → **Settings → Domains** → **Add custom domain**。
+
+### 5. 在 CF 面板部署时设账号密码（可选）
+
+不想用默认的 `admin / 123456`、想一开始就用自己的账号密码，在 Cloudflare 面板 → Workers → `mango-toolbox` → **Settings → Variables and Secrets**（运行时变量那一栏，**不是** Build 下面那栏）里加：
+
+| 变量名（面板上显示的名字） | 填什么 |
+| --- | --- |
+| `TB_ADMIN_USER` | 登入账号，比如 `admin`，不填就用面板设置里的账号 |
+| `TB_ADMIN_PASS` | 登入密码，类型选 **Secret** 再保存 |
+
+加了之后登入只认这两个值，面板“设置”里改账号密码会提示去 CF 改。改变量不用重新部署，保存后稍等片刻刷新就生效。忘密码时：去 CF 面板改 `TB_ADMIN_PASS` 就能重新登入；如果没设这两个变量、又忘了面板里改的密码，D1 里 `settings` 表的 `admin_pass_hash` 得手动清掉重建，比较麻烦，所以第一次登入就改一个记得住的密码。
 
 ## 文件
 
@@ -70,12 +84,12 @@
 | --- | --- |
 | `worker/public/index.html` | 工具箱页面（分组、搜索、增删改、备注） |
 | `worker/src/index.js` | Worker 后端（/api/*，D1 读写，首次自动建表 + 写初始项目） |
-| `worker/schema.sql` | D1 建表（groups、items） |
+| `worker/schema.sql` | D1 建表（groups、items、settings：账号密码哈希 + 主题） |
 | `worker/wrangler.jsonc` | Worker 配置，D1 ID 用占位符 `REPLACE_D1_DATABASE_ID`，真实 ID 只放面板构建变量 |
 | `worker/scripts/render-wrangler.mjs` | 部署时把占位符换成真实 D1_ID 再部署 |
 | `worker/package.json` | `npm run deploy:builds`：建表 + 发布 |
 
 ## 安全提醒
 
-- 不要把 D1 的 ID、任何密码写进代码或提交进仓库，D1_ID 只填面板构建变量（类型选 Secret）。
-- 这个 v1 没有登录页：知道网址的人打开就能改。只自己用没问题；如果要加密码锁，下一版再加。
+- 不要把 D1 的 ID、任何密码写进代码或提交进仓库，D1_ID 只填面板构建变量（类型选 Secret），`TB_ADMIN_PASS` 只填面板运行时变量（类型选 Secret）。
+- 密码在 D1 里只存 SHA-256，不存明文；登入靠 HttpOnly Cookie，有效期 30 天，退出会清掉。
