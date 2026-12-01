@@ -52,6 +52,7 @@ async function ensureSchema(db) {
   if (!settings.admin_pass_hash) await db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('admin_pass_hash', ?)").bind(await sha256hex("123456")).run();
   if (!settings.theme_accent) await db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('theme_accent', ?)").bind(DEFAULT_ACCENT).run();
   if (!settings.theme_mode) await db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('theme_mode', 'light')").run();
+  if (!settings.site_subtitle) await db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('site_subtitle', ?)").bind("你的项目都在这儿，点卡片就进 · 手机电脑通用").run();
 }
 async function getSettings(db) {
   const rows = await db.prepare("SELECT key, value FROM settings").all();
@@ -118,7 +119,7 @@ export default {
           return json({ ok: true, ...(await loadAll(env.DB)) });
         }
         if (path === "/api/settings" && request.method === "GET") {
-          return json({ ok: true, admin_user: auth.adminUser, theme_accent: auth.settings.theme_accent || DEFAULT_ACCENT, theme_mode: auth.settings.theme_mode || "light", env_auth: auth.envAuth });
+          return json({ ok: true, admin_user: auth.adminUser, theme_accent: auth.settings.theme_accent || DEFAULT_ACCENT, theme_mode: auth.settings.theme_mode || "light", site_subtitle: auth.settings.site_subtitle || "你的项目都在这儿，点卡片就进 · 手机电脑通用", env_auth: auth.envAuth });
         }
         if (path === "/api/settings" && request.method === "POST") {
           const b = await request.json();
@@ -126,6 +127,8 @@ export default {
           const mode = String(b.theme_mode || "").trim();
           if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) await env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('theme_accent', ?)").bind(accent).run();
           if (mode === "light" || mode === "dark") await env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('theme_mode', ?)").bind(mode).run();
+          const subtitle = String(b.site_subtitle || "").trim();
+          if (subtitle) await env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('site_subtitle', ?)").bind(subtitle).run();
           const newUser = String(b.new_user || "").trim();
           const newPass = String(b.new_pass || "");
           if (newUser || newPass) {

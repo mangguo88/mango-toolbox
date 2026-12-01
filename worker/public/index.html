@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>芒果工具箱</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
 <style>
 :root{--accent:#15803d;--bg:#f3f5f1;--card:#fff;--text:#1a2e1a;--muted:#6b7a6b;--border:#e2e7e2;--input-border:#d8ddd8}
 body[data-theme="dark"]{--bg:#121a12;--card:#1d2b1d;--text:#e6f0e6;--muted:#9db39d;--border:#2e402e;--input-border:#3a4d3a}
@@ -12,7 +13,8 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;backgr
 .wrap{max-width:1080px;margin:0 auto;padding:24px 18px 40px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .logo{display:flex;align-items:center;gap:12px}
-.logo-mark{width:50px;height:50px;border-radius:13px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex:none}
+.logo-mark{width:50px;height:50px;border-radius:13px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex:none;overflow:hidden;padding:0}
+.logo-mark img{width:100%;height:100%;object-fit:cover;display:block}
 .logo h1{font-size:26px;line-height:1.15}
 .logo p{font-size:14px;color:var(--muted);margin-top:3px}
 .sync{display:inline-block;background:var(--bg);color:var(--accent);border:1px solid var(--accent);font-size:12px;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
@@ -53,6 +55,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 .modal .row{display:flex;gap:10px;margin-top:14px;justify-content:flex-end}
 .status{font-size:13px;color:var(--muted);margin-top:10px}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+.gh-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none}
+.gh-link:hover{color:var(--accent)}
+.gh-link svg{width:16px;height:16px;fill:currentColor}
 .login-overlay{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
 .login-overlay.show{display:flex}
 .login-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:380px;box-shadow:0 12px 40px rgba(0,0,0,.12)}
@@ -79,17 +84,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 <body data-theme="light">
 <div class="wrap">
 <header>
-<div class="logo"><div class="logo-mark">芒</div><div><h1>芒果工具箱 <span class="sync">● 云端同步</span></h1><p>你的项目都在这儿，点卡片就进 · 手机电脑通用</p></div></div>
+<div class="logo"><div class="logo-mark"><img src="/logo.svg" alt="芒果工具箱"></div><div><h1>芒果工具箱 <span class="sync">● 云端同步</span></h1><p id="siteSubtitle">你的项目都在这儿，点卡片就进 · 手机电脑通用</p></div></div>
 <div class="actions">
+<button class="btn btn-white" id="btnNewGroup">＋ 新建分组</button>
 <button class="btn btn-white" id="btnSettings">⚙ 设置</button>
 <button class="btn btn-white" id="btnLogout">退出</button>
-<button class="btn btn-white" id="btnNewGroup">＋ 新建分组</button>
-<button class="btn btn-green" id="btnAddTop">＋ 添加项目</button>
 </div>
 </header>
 <input class="search" id="search" placeholder="搜索项目名字 / 网址 / 备注 …（比如：邮箱、Tunnel）">
 <div id="list"><p style="color:var(--muted)">加载中…</p></div>
-<footer>芒果工具箱 v3 · 数据存在 Cloudflare D1 · 改一次，手机电脑都同步</footer>
+<footer><a class="gh-link" href="https://github.com/mangguo88/mango-toolbox" target="_blank" rel="noopener"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>github.com/mangguo88/mango-toolbox</a></footer>
 </div>
 
 <div class="modal-overlay" id="editModal">
@@ -118,6 +122,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 <h3>主题颜色</h3>
 <div class="swatches" id="swatches"></div>
 <p class="settings-note">点一个颜色，整站按钮、标题、链接都会跟着变，保存在云端，手机电脑都一样。</p>
+<h3>首页说明</h3>
+<div class="form">
+<div class="field full"><label>标题下面的副标题说明</label><input id="sSubtitle" placeholder="比如：你的项目都在这儿，点卡片就进"></div>
+</div>
 <h3>账号密码</h3>
 <div class="form">
 <div class="field full"><label>新账号（不改就留空）</label><input id="sNewUser" placeholder="留空 = 不改账号"></div>
@@ -133,7 +141,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 
 <div class="login-overlay" id="loginOverlay">
 <div class="login-card">
-<div class="logo-mark">芒</div>
+<div class="logo-mark"><img src="/logo.svg" alt="芒果工具箱"></div>
 <h2>芒果工具箱</h2>
 <p>请先登入，登入后才能看你的项目。默认账号 admin、密码 123456，登入后去“设置”里改掉。</p>
 <div class="field"><label>账号</label><input id="loginUser" value="admin" autocomplete="username"></div>
@@ -167,7 +175,7 @@ function buildSwatches(){
   document.querySelectorAll(".swatch").forEach(s=>s.onclick=()=>{ applyTheme(s.dataset.color, themeMode); });
 }
 async function loadSettings(){
-  try{ const d=await api("/api/settings"); settingsInfo=d; applyTheme(d.theme_accent, d.theme_mode); $("settingsUserLine").textContent="当前账号："+d.admin_user+(d.env_auth?"（CF 面板已设，以 CF 的为准）":""); $("envAuthNote").style.display=d.env_auth?"":"none"; }catch(e){}
+  try{ const d=await api("/api/settings"); settingsInfo=d; applyTheme(d.theme_accent, d.theme_mode); if(d.site_subtitle) $("siteSubtitle").textContent=d.site_subtitle; $("settingsUserLine").textContent="当前账号："+d.admin_user+(d.env_auth?"（CF 面板已设，以 CF 的为准）":""); $("envAuthNote").style.display=d.env_auth?"":"none"; }catch(e){}
 }
 async function load(){
   const d=await api("/api/data");
@@ -233,7 +241,6 @@ $("btnSave").onclick=async()=>{
 };
 $("btnCancel").onclick=closeModal;
 $("editModal").addEventListener("click",e=>{ if(e.target===$("editModal")) closeModal(); });
-$("btnAddTop").onclick=(e)=>fillForm(null, e.currentTarget);
 $("btnNewGroup").onclick=async()=>{
   const n=prompt("新分组叫什么？比如：常用、备用、学习"); if(!n||!n.trim())return;
   await api("/api/groups","POST",{name:n.trim()}); await load();
@@ -249,7 +256,7 @@ $("btnLogin").onclick=async()=>{
 };
 $("loginPass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btnLogin").click(); });
 $("btnLogout").onclick=async()=>{ try{await api("/api/logout","POST");}catch(e){} showLogin(); };
-$("btnSettings").onclick=async()=>{ await loadSettings(); $("sNewUser").value=""; $("sCurrentPass").value=""; $("sNewPass").value=""; $("sNewPass2").value=""; $("settingsStatus").textContent=""; $("settingsModal").classList.add("show"); };
+$("btnSettings").onclick=async()=>{ await loadSettings(); $("sSubtitle").value=settingsInfo.site_subtitle||$("siteSubtitle").textContent; $("sNewUser").value=""; $("sCurrentPass").value=""; $("sNewPass").value=""; $("sNewPass2").value=""; $("settingsStatus").textContent=""; $("settingsModal").classList.add("show"); };
 $("btnSettingsCancel").onclick=()=>{ $("settingsModal").classList.remove("show"); loadSettings(); };
 $("settingsModal").addEventListener("click",e=>{ if(e.target===$("settingsModal")){ $("settingsModal").classList.remove("show"); loadSettings(); } });
 $("modeLight").onclick=()=>applyTheme(themeAccent,"light");
@@ -259,7 +266,7 @@ $("btnSettingsSave").onclick=async()=>{
   if(newPass && newPass!==newPass2){ $("settingsStatus").textContent="两次新密码不一样。"; return; }
   $("settingsStatus").textContent="保存中…";
   try{
-    const d=await api("/api/settings","POST",{theme_accent:themeAccent,theme_mode:themeMode,new_user:$("sNewUser").value.trim(),current_pass:$("sCurrentPass").value,new_pass:newPass});
+    const d=await api("/api/settings","POST",{theme_accent:themeAccent,theme_mode:themeMode,site_subtitle:$("sSubtitle").value.trim(),new_user:$("sNewUser").value.trim(),current_pass:$("sCurrentPass").value,new_pass:newPass});
     if(d.relogin){ $("settingsModal").classList.remove("show"); showLogin(); $("loginErr").textContent="账号密码已改，请重新登入。"; return; }
     $("settingsStatus").textContent="已保存 ✓"; setTimeout(()=>$("settingsModal").classList.remove("show"),600);
   }catch(e){ $("settingsStatus").textContent="保存失败："+e.message; }
