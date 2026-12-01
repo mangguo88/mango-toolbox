@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>芒果工具箱</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f3f5f1;color:#1a2e1a}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:50px;height:50px;border-radius:13px;background:#15803d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex:none}
+.logo h1{font-size:26px;line-height:1.15}
+.logo p{font-size:14px;color:#6b7a6b;margin-top:3px}
+.sync{display:inline-block;background:#dcfce7;color:#15803d;border:1px solid #86efac;font-size:12px;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer}
+.btn-green{background:#15803d;color:#fff;font-weight:700}
+.btn-white{background:#fff;color:#222;border:1px solid #d8ddd8}
+.search{width:100%;padding:13px 16px;border:1px solid #d8ddd8;border-radius:12px;font-size:16px;background:#fff;margin-bottom:20px;outline:none}
+.group{margin-bottom:24px}
+.group-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
+.group-head h2{font-size:19px}
+.group-head h2 span{color:#15803d;font-size:13px;margin-left:6px}
+.group-head .g-actions{font-size:13px;color:#666;white-space:nowrap}
+.group-head .g-actions button{background:none;border:0;color:#15803d;cursor:pointer;font-size:13px;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #e2e7e2;border-radius:14px;padding:16px;position:relative;min-height:130px}
+.card .icons{position:absolute;top:10px;right:10px;font-size:12px;color:#888}
+.card .icons button{background:none;border:0;cursor:pointer;font-size:12px;color:#15803d;padding:3px}
+.card .icons button.del{color:#999}
+.icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;margin-bottom:10px}
+.c-green{background:#15803d}.c-blue{background:#2563eb}.c-orange{background:#ea580c}.c-teal{background:#0d9488}.c-purple{background:#7c3aed}.c-pink{background:#db2777}.c-dark{background:#334155}
+.card h3{font-size:17px;margin-bottom:4px;padding-right:70px}
+.card .url{font-size:12px;color:#15803d;margin-bottom:6px;word-break:break-all}
+.card .desc{font-size:13px;color:#6b7a6b;line-height:1.55;min-height:20px}
+.card .desc.empty{color:#a8b3a8}
+.open{margin-top:10px;display:inline-block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}
+.add-card{border:2px dashed #b8c4b8;background:#fafcfa;color:#5b6b5b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:14px;cursor:pointer;min-height:130px}
+.add-card b{font-size:24px;color:#15803d}
+.panel{background:#fff;border:1px solid #e2e7e2;border-radius:14px;padding:18px 20px;margin-top:4px}
+.panel h2{font-size:18px;margin-bottom:12px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:13px;color:#666;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid #d8ddd8;border-radius:9px;font-size:15px;font-family:inherit}
+.field.full{grid-column:1 / -1}
+.panel .row{display:flex;gap:10px;margin-top:14px;justify-content:flex-end}
+.status{font-size:13px;color:#666;margin-top:10px}
+footer{text-align:center;color:#8a968a;font-size:12px;margin-top:18px}
+@media(max-width:640px){.form{grid-template-columns:1fr}.logo h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo"><div class="logo-mark">芒</div><div><h1>芒果工具箱 <span class="sync">● 云端同步</span></h1><p>你的项目都在这儿，点一个就进 · 手机电脑通用</p></div></div>
+<div class="actions">
+<button class="btn btn-white" id="btnNewGroup">＋ 新建分组</button>
+<button class="btn btn-green" id="btnAddTop">＋ 添加项目</button>
+</div>
+</header>
+<input class="search" id="search" placeholder="搜索项目名字 / 网址 / 备注 …（比如：邮箱、Tunnel）">
+<div id="list"><p style="color:#888">加载中…</p></div>
+
+<div class="panel" id="formPanel">
+<h2 id="formTitle">＋ 添加项目</h2>
+<div class="form">
+<div class="field"><label>项目名字 *</label><input id="fName" placeholder="比如：新工具"></div>
+<div class="field"><label>分组 *</label><select id="fGroup"></select></div>
+<div class="field full"><label>网址 *</label><input id="fUrl" placeholder="https://…"></div>
+<div class="field full"><label>备注说明（每个项目都能写，卡片上会显示）</label><textarea id="fNote" rows="2" placeholder="一句话说明这个项目是干嘛的，比如：每天要看的后台、备用入口…"></textarea></div>
+</div>
+<div class="row"><button class="btn btn-white" id="btnCancelEdit" style="display:none">取消修改</button><button class="btn btn-green" id="btnSave">保存到云端 ✓</button></div>
+<div class="status" id="status"></div>
+</div>
+
+<footer>芒果工具箱 v1 · 数据存在 Cloudflare D1 · 改一次，手机电脑都同步</footer>
+</div>
+<script>
+let groups=[], items=[], editingId=null, q="";
+const $=id=>document.getElementById(id);
+async function api(path, method, body){
+  const r=await fetch(path,{method:method||"GET",headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const d=await r.json(); if(!d.ok) throw new Error(d.error||"请求失败"); return d;
+}
+async function load(){
+  const d=await api("/api/data");
+  groups=d.groups; items=d.items; render();
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+  const sel=$("fGroup"); sel.innerHTML=groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  const list=$("list");
+  const query=q.trim().toLowerCase();
+  const showItems=items.filter(it=>!query||(it.name+" "+it.url+" "+(it.note||"")).toLowerCase().includes(query));
+  if(!groups.length){list.innerHTML="<p style='color:#888'>还没有分组，点右上角“＋ 新建分组”先建一个。</p>";return;}
+  list.innerHTML=groups.map(g=>{
+    const gi=showItems.filter(it=>it.group_id===g.id);
+    if(query && !gi.length) return "";
+    return `<div class="group"><div class="group-head"><h2>${esc(g.name)} <span>${gi.length} 个</span></h2><span class="g-actions"><button onclick="renameGroup('${esc(g.id)}','${esc(g.name)}')">重命名</button> · <button onclick="deleteGroup('${esc(g.id)}','${esc(g.name)}')">删除分组</button></span></div><div class="grid">`
+    + gi.map(it=>`<div class="card"><div class="icons"><button onclick="editItem('${esc(it.id)}')">✎ 编辑</button><button class="del" onclick="deleteItem('${esc(it.id)}','${esc(it.name)}')">🗑</button></div><div class="icon ${esc(it.color||"c-green")}">${esc(it.icon||it.name.slice(0,1))}</div><h3>${esc(it.name)}</h3><div class="url">${esc(it.url)}</div><div class="desc ${it.note?"":"empty"}">${it.note?esc(it.note):"暂无备注，点右上角“编辑”可以加上"}</div><a class="open" href="${esc(it.url)}" target="_blank" rel="noopener">打开 →</a></div>`).join("")
+    + `<div class="card add-card" onclick="addToGroup('${esc(g.id)}')"><b>＋</b>添加项目到这个分组</div></div></div>`;
+  }).join("");
+}
+function fillForm(it){
+  editingId=it?it.id:null;
+  $("formTitle").textContent=it?("✎ 编辑项目："+it.name):"＋ 添加项目";
+  $("fName").value=it?it.name:"";
+  $("fGroup").value=it?it.group_id:(groups[0]?groups[0].id:"");
+  $("fUrl").value=it?it.url:"";
+  $("fNote").value=it?(it.note||""):"";
+  $("btnSave").textContent=it?"保存修改 ✓":"保存到云端 ✓";
+  $("btnCancelEdit").style.display=it?"":"none";
+  document.getElementById("formPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function addToGroup(gid){ fillForm(null); $("fGroup").value=gid; $("fName").focus(); }
+async function editItem(id){ const it=items.find(x=>x.id===id); if(it) fillForm(it); }
+async function deleteItem(id,name){ if(!confirm("确定删除「"+name+"」吗？"))return; await api("/api/items/"+id,"DELETE"); await load(); }
+async function renameGroup(id,oldName){ const n=prompt("分组改名：",oldName); if(n&&n.trim()&&n.trim()!==oldName){ await api("/api/groups/"+id,"PUT",{name:n.trim()}); await load(); } }
+async function deleteGroup(id,name){ if(!confirm("确定删除分组「"+name+"」吗？组里的项目会移到“未分组”。"))return; await api("/api/groups/"+id,"DELETE"); await load(); }
+$("btnSave").onclick=async()=>{
+  const body={name:$("fName").value.trim(),group_id:$("fGroup").value,url:$("fUrl").value.trim(),note:$("fNote").value.trim()};
+  if(!body.name||!body.url||!body.group_id){$("status").textContent="名字、网址、分组都要填。";return;}
+  $("status").textContent="保存中…";
+  try{
+    if(editingId) await api("/api/items/"+editingId,"PUT",body); else await api("/api/items","POST",body);
+    $("status").textContent="已保存到云端 ✓";
+    fillForm(null); await load();
+  }catch(e){$("status").textContent="保存失败："+e.message;}
+};
+$("btnCancelEdit").onclick=()=>fillForm(null);
+$("btnAddTop").onclick=()=>{fillForm(null);$("fName").focus();};
+$("btnNewGroup").onclick=async()=>{
+  const n=prompt("新分组叫什么？比如：常用、备用、学习"); if(!n||!n.trim())return;
+  await api("/api/groups","POST",{name:n.trim()}); await load();
+};
+$("search").oninput=e=>{q=e.target.value;render();};
+load().catch(e=>{document.getElementById("list").innerHTML="<p style='color:#c00'>加载失败："+esc(e.message)+"。先确认 Worker 已部署、D1 已绑定。</p>";});
+</script>
+</body>
+</html>
